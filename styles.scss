@@ -1,0 +1,34 @@
+$colors: (
+  "white": #FFFFFF,
+  "black": #222222
+);
+
+/*-- scss:functions --*/
+
+@function theme-color($color) {
+  @return map-get($colors, $color);
+}
+
+/*-- scss:defaults --*/
+
+$body-bg: theme-color("white");
+$body-color: theme-color("black");
+
+/*-- scss:rules --*/
+
+
+@import url('https://fonts.googleapis.com/css2?family=Parisienne&display=swap');
+
+.parisienne {
+  font-family: 'Parisienne', cursive;
+}
+
+@each $name, $color in $colors {
+  .text-#{$name} {
+    color: $color;
+  }
+
+  .bg-#{$name} {
+    background-color: $color;
+  }
+}

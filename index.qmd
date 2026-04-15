@@ -1,0 +1,48 @@
+---
+format:
+  revealjs: 
+    theme: [default, styles.scss]
+    width: 1280
+    height: 720
+    include-after-body: 
+      - "all-the-js-code.html"
+pagetitle: Title of Talk
+echo: false
+code-line-numbers: false
+---
+
+## Caveat
+
+[Hello, Quarto!]{.tegaki .fragment}
+
+## Italianno
+
+[Hello, Quarto!]{.tegaki .fragment font="Italianno"}
+
+## Tangerine
+
+[Hello, Quarto!]{.tegaki .fragment font="Tangerine"}
+
+## Parisienne
+
+[Hello, Quarto!]{.tegaki .fragment font="Parisienne"}
+
+## Inherited Font {.parisienne}
+
+[Hello, Quarto!]{.tegaki .fragment}
+
+## Smaller Size
+
+[Hello, Quarto!]{.tegaki .fragment size="3"}
+
+## Larger Size
+
+[Hello, Quarto!]{.tegaki .fragment size="8"}
+
+## Slow Duration
+
+[Hello, Quarto!]{.tegaki .fragment duration="10"}
+
+## Fast Duration
+
+[Hello, Quarto!]{.tegaki .fragment duration="1"}
