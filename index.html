@@ -159,11 +159,11 @@
 </section>
 <section id="slow-duration" class="slide level2">
 <h2>Slow Duration</h2>
-<p><span class="tegaki fragment" data-duration="10">Hello, Quarto!</span></p>
+<p><span class="tegaki fragment" data-duration="3">Hello, Quarto!</span></p>
 </section>
 <section id="fast-duration" class="slide level2">
 <h2>Fast Duration</h2>
-<p><span class="tegaki fragment" data-duration="1">Hello, Quarto!</span></p>
+<p><span class="tegaki fragment" data-duration="0.2">Hello, Quarto!</span></p>
 
 </section>
     </div>
@@ -391,7 +391,7 @@
         const computedFont = getComputedStyle(el).fontFamily.split(',')[0].trim().replace(/['"]/g, '');
         const resolvedFont = registeredFonts.find(f => f.toLowerCase() === computedFont.toLowerCase()) ?? 'Caveat';
         div.dataset.font = el.dataset.font ?? resolvedFont;
-        div.dataset.duration = el.dataset.duration ?? '3';
+        div.dataset.duration = el.dataset.duration ?? '1';
         div.dataset.size = el.getAttribute('size') ?? '5.15';
         if (el.classList.contains('fragment')) div.classList.add('fragment');
         el.replaceWith(div);

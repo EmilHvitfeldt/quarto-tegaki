@@ -8,7 +8,7 @@
     const computedFont = getComputedStyle(el).fontFamily.split(',')[0].trim().replace(/['"]/g, '');
     const resolvedFont = registeredFonts.find(f => f.toLowerCase() === computedFont.toLowerCase()) ?? 'Caveat';
     div.dataset.font = el.dataset.font ?? resolvedFont;
-    div.dataset.duration = el.dataset.duration ?? '3';
+    div.dataset.duration = el.dataset.duration ?? '1';
     div.dataset.size = el.getAttribute('size') ?? '5.15';
     if (el.classList.contains('fragment')) div.classList.add('fragment');
     el.replaceWith(div);

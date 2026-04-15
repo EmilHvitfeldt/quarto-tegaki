@@ -41,8 +41,8 @@ code-line-numbers: false
 
 ## Slow Duration
 
-[Hello, Quarto!]{.tegaki .fragment duration="10"}
+[Hello, Quarto!]{.tegaki .fragment duration="3"}
 
 ## Fast Duration
 
-[Hello, Quarto!]{.tegaki .fragment duration="1"}
+[Hello, Quarto!]{.tegaki .fragment duration="0.2"}
