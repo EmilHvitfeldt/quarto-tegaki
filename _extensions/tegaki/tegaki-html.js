@@ -50,16 +50,14 @@ document.querySelectorAll('.tegaki-span').forEach(el => {
 
   div._tegakiEngine = engine;
 
-  // Trigger animation when element scrolls into view
+  // Trigger animation once when element first scrolls into view
   const observer = new IntersectionObserver(
     (entries) => {
       entries.forEach(entry => {
         if (entry.isIntersecting) {
           engine.seek(0);
           engine.play();
-        } else {
-          engine.pause();
-          engine.seek(0);
+          observer.unobserve(div);
         }
       });
     },

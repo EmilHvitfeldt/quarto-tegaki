@@ -1,0 +1,37 @@
+---
+format: html
+filters:
+  - tegaki
+---
+
+## Caveat (default)
+
+[Hello, Quarto!]{.tegaki}
+
+## Italianno
+
+[Hello, Quarto!]{.tegaki font="Italianno"}
+
+## Tangerine
+
+[Hello, Quarto!]{.tegaki font="Tangerine"}
+
+## Parisienne
+
+[Hello, Quarto!]{.tegaki font="Parisienne"}
+
+## Smaller Size
+
+[Hello, Quarto!]{.tegaki size="3"}
+
+## Larger Size
+
+[Hello, Quarto!]{.tegaki size="8"}
+
+## Slow Duration
+
+[Hello, Quarto!]{.tegaki duration="3"}
+
+## Fast Duration
+
+[Hello, Quarto!]{.tegaki duration="0.2"}
