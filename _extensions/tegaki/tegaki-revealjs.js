@@ -32,7 +32,11 @@ function initTegakiElements() {
   document.querySelectorAll('.tegaki-span').forEach(el => {
     const div = document.createElement('div');
     div.classList.add('tegaki-target');
-    if (el.classList.contains('fragment')) div.classList.add('fragment');
+    if (el.classList.contains('fragment')) {
+      // 'custom' opts out of RevealJS's built-in opacity/visibility transitions,
+      // letting us control visibility ourselves via the canvas content.
+      div.classList.add('fragment', 'custom');
+    }
 
     // Copy data attributes
     div.dataset.tegakiText     = el.dataset.tegakiText;
@@ -62,6 +66,7 @@ function initTegakiElements() {
     if (overlay) overlay.style.setProperty('white-space', 'nowrap', 'important');
 
     div._tegakiEngine = engine;
+    div._tegakiDuration = duration;
   });
 }
 
@@ -71,7 +76,13 @@ function layoutTegakiOnSlide(slide) {
     if (!engine) return;
     engine._measure();
     engine._recomputeLayout();
-    engine.seek(0);
+    const alreadyShown = div.classList.contains('fragment') && div.classList.contains('visible');
+    if (alreadyShown) {
+      engine.seek(engine._timeline.totalDuration);
+      div.style.display = 'block';
+    } else {
+      engine.seek(0);
+    }
   });
 }
 
@@ -86,16 +97,50 @@ function setup() {
     layoutTegakiOnSlide(Reveal.getCurrentSlide());
   });
   Reveal.on('fragmentshown', ({ fragment }) => {
-    if (fragment._tegakiEngine) {
-      fragment._tegakiEngine.seek(0);
-      fragment._tegakiEngine.play();
+    const engine = fragment._tegakiEngine;
+    if (!engine) return;
+    const duration = fragment._tegakiDuration;
+    fragment.style.display = 'block';
+    engine.update({ time: { mode: 'uncontrolled', speed: 1 / duration } });
+    // Only reset to start if reverse already completed; otherwise resume from current position.
+    if (engine._internalTime <= 0) {
+      engine.seek(0);
     }
+    engine.play();
   });
+
   Reveal.on('fragmenthidden', ({ fragment }) => {
-    if (fragment._tegakiEngine) {
-      fragment._tegakiEngine.pause();
-      fragment._tegakiEngine.seek(0);
+    const engine = fragment._tegakiEngine;
+    if (!engine) return;
+    const duration = fragment._tegakiDuration;
+    const totalDur = engine._timeline.totalDuration;
+
+    // The tick has an early-return guard: if _internalTime >= totalDuration it
+    // does nothing. Break out of that guard by nudging _internalTime just below
+    // the end before switching to negative speed. Only needed if the forward
+    // animation already completed; if it's still mid-way, keep the current position.
+    if (engine._internalTime >= totalDur) {
+      engine._internalTime = totalDur - 1e-6;
     }
+
+    engine.update({
+      time: {
+        mode: 'uncontrolled',
+        speed: -1 / duration,
+        onTimeChange: (t) => {
+          if (t <= 0) {
+            engine.pause();
+            // Do NOT call engine.seek(0) here — seek() calls _notifyTimeChange()
+            // which would re-enter this callback, causing infinite recursion and
+            // a stack overflow before display:none is ever reached.
+            // fragmentshown calls seek(0) before playing, so this is safe.
+            engine.update({ time: { mode: 'uncontrolled', speed: 1 / duration } });
+            fragment.style.display = 'none';
+          }
+        },
+      },
+    });
+    engine.play();
   });
 }
 

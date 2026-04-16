@@ -1,3 +1,5 @@
 .claude/settings.local.json
 index_files/
 index.html
+
+/.luarc.json
