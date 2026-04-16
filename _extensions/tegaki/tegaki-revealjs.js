@@ -48,7 +48,8 @@ function initTegakiElements() {
 
     const fontName = resolveFont(div, div.dataset.tegakiText);
     const duration = parseFloat(div.dataset.tegakiDuration);
-    const bundle = fonts[fontName];
+    const bundle   = fonts[fontName] ?? fonts['Caveat'];
+    if (!bundle) { console.warn(`tegaki: no bundle for font "${fontName}"`); return; }
 
     div.style.cssText = 'white-space: nowrap; display: block;';
     applyScale(div, initialScale);

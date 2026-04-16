@@ -13,25 +13,41 @@ local function base64_encode(data)
   end) .. ({ '', '==', '=' })[#data % 3 + 1])
 end
 
+-- Safely quote a string for shell single-quote context
+local function shell_quote(s)
+  return "'" .. s:gsub("'", "'\\''") .. "'"
+end
+
+-- Create a unique temp directory atomically
+local function make_tmp_dir()
+  local handle = io.popen('mktemp -d')
+  local path = handle:read('*a'):gsub('%s+$', '')
+  handle:close()
+  return path ~= '' and path or nil
+end
+
 local function inject_user_font(zip_path)
-  -- Resolve relative to working directory
-  local tmp = os.tmpname()
-  os.remove(tmp)
-  os.execute('mkdir -p "' .. tmp .. '"')
-  local ret = os.execute('unzip -o "' .. zip_path .. '" -d "' .. tmp .. '" > /dev/null 2>&1')
+  local tmp = make_tmp_dir()
+  if not tmp then
+    quarto.log.warning('tegaki: could not create temp directory for ' .. zip_path)
+    return
+  end
+
+  local ret = os.execute('unzip -o ' .. shell_quote(zip_path) .. ' -d ' .. shell_quote(tmp) .. ' > /dev/null 2>&1')
   if not ret then
     quarto.log.warning('tegaki: failed to unzip ' .. zip_path)
+    os.execute('rm -rf ' .. shell_quote(tmp))
     return
   end
 
   -- Find bundle.ts
-  local handle = io.popen('find "' .. tmp .. '" -name "bundle.ts" | head -1')
+  local handle = io.popen('find ' .. shell_quote(tmp) .. ' -name "bundle.ts" | head -1')
   local bundle_ts_path = handle:read('*a'):gsub('%s+$', '')
   handle:close()
 
   if bundle_ts_path == '' then
     quarto.log.warning('tegaki: could not find bundle.ts in ' .. zip_path)
-    os.execute('rm -rf "' .. tmp .. '"')
+    os.execute('rm -rf ' .. shell_quote(tmp))
     return
   end
 
@@ -39,40 +55,67 @@ local function inject_user_font(zip_path)
 
   -- Read bundle.ts and extract metadata
   local f = io.open(bundle_ts_path)
+  if not f then
+    quarto.log.warning('tegaki: could not read bundle.ts in ' .. zip_path)
+    os.execute('rm -rf ' .. shell_quote(tmp))
+    return
+  end
   local bundle_ts = f:read('*a')
   f:close()
 
   local family    = bundle_ts:match("family:%s*'([^']+)'")
   local units     = tonumber(bundle_ts:match('unitsPerEm:%s*(%d+)')) or 1000
   local ascender  = tonumber(bundle_ts:match('ascender:%s*(%d+)')) or 800
-  local descender = tonumber(bundle_ts:match('descender:%s*(-?%d+)')) or -200
+  -- descender may be negative; allow optional whitespace between sign and digits
+  local desc_str  = bundle_ts:match('descender:%s*(-?%s*%d+)')
+  local descender = desc_str and tonumber((desc_str:gsub('%s', ''))) or -200
   local line_cap  = bundle_ts:match("lineCap:%s*'([^']+)'") or 'round'
 
   if not family then
     quarto.log.warning('tegaki: could not parse family from bundle.ts in ' .. zip_path)
-    os.execute('rm -rf "' .. tmp .. '"')
+    os.execute('rm -rf ' .. shell_quote(tmp))
     return
   end
 
-  -- Find and base64-encode the TTF
-  local ttf_handle = io.popen('find "' .. font_dir .. '" -name "*.ttf" | head -1')
+  -- Find the TTF file
+  local ttf_handle = io.popen('find ' .. shell_quote(font_dir) .. ' -name "*.ttf" | head -1')
   local ttf_path = ttf_handle:read('*a'):gsub('%s+$', '')
   ttf_handle:close()
 
   if ttf_path == '' then
     quarto.log.warning('tegaki: could not find .ttf in ' .. zip_path)
-    os.execute('rm -rf "' .. tmp .. '"')
+    os.execute('rm -rf ' .. shell_quote(tmp))
     return
   end
 
   local ttf_f = io.open(ttf_path, 'rb')
+  if not ttf_f then
+    quarto.log.warning('tegaki: could not read .ttf in ' .. zip_path)
+    os.execute('rm -rf ' .. shell_quote(tmp))
+    return
+  end
   local ttf_data = ttf_f:read('*a')
   ttf_f:close()
   local font_url = 'data:font/truetype;base64,' .. base64_encode(ttf_data)
   local font_face_css = "@font-face { font-family: '" .. family .. "'; src: url(" .. font_url .. "); }"
 
-  -- Read glyphData.json
-  local glyph_f = io.open(font_dir .. '/glyphData.json')
+  -- Find glyphData.json
+  local glyph_handle = io.popen('find ' .. shell_quote(font_dir) .. ' -name "glyphData.json" | head -1')
+  local glyph_path = glyph_handle:read('*a'):gsub('%s+$', '')
+  glyph_handle:close()
+
+  if glyph_path == '' then
+    quarto.log.warning('tegaki: could not find glyphData.json in ' .. zip_path)
+    os.execute('rm -rf ' .. shell_quote(tmp))
+    return
+  end
+
+  local glyph_f = io.open(glyph_path)
+  if not glyph_f then
+    quarto.log.warning('tegaki: could not read glyphData.json in ' .. zip_path)
+    os.execute('rm -rf ' .. shell_quote(tmp))
+    return
+  end
   local glyph_json = glyph_f:read('*a')
   glyph_f:close()
 
@@ -87,7 +130,7 @@ local function inject_user_font(zip_path)
   )
 
   quarto.doc.include_text('in-header', script)
-  os.execute('rm -rf "' .. tmp .. '"')
+  os.execute('rm -rf ' .. shell_quote(tmp))
 end
 
 local function is_revealjs()
@@ -122,6 +165,12 @@ local dependency_added = false
 function Meta(meta)
   local user_fonts = meta["tegaki-fonts"]
   if user_fonts then
+    -- Ensure the JS dependency is loaded even if there are no .tegaki spans
+    if not dependency_added then
+      local format = is_revealjs() and "revealjs" or "html"
+      add_tegaki_dependency(format)
+      dependency_added = true
+    end
     for _, font_val in ipairs(user_fonts) do
       local zip_path = pandoc.utils.stringify(font_val)
       inject_user_font(zip_path)
