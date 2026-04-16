@@ -42,7 +42,7 @@ function initTegakiElements() {
     div.dataset.tegakiText     = el.dataset.tegakiText;
     div.dataset.tegakiFont     = el.dataset.tegakiFont || '';
     div.dataset.tegakiSize     = el.dataset.tegakiSize || '5.15';
-    div.dataset.tegakiDuration = el.dataset.tegakiDuration || '1';
+    div.dataset.tegakiDuration = el.dataset.tegakiDuration || '0.75';
 
     el.replaceWith(div);
 
