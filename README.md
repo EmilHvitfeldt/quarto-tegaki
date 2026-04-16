@@ -1,5 +1,7 @@
 # quarto-tegaki
 
+![](demo.gif)
+
 A Quarto extension that renders animated handwriting using the [tegaki](https://github.com/KurtGokhan/tegaki) library (bundled version: 0.11.1). Works with both RevealJS presentations and plain HTML documents. All assets are bundled — no internet connection required.
 
 ## Installation

@@ -32,7 +32,8 @@ document.querySelectorAll('.tegaki-span').forEach(el => {
   const fontName = resolveFont(div);
   const duration = parseFloat(div.dataset.tegakiDuration);
   const size     = parseFloat(div.dataset.tegakiSize);
-  const bundle   = fonts[fontName];
+  const bundle   = fonts[fontName] ?? fonts['Caveat'];
+  if (!bundle) { console.warn(`tegaki: no bundle for font "${fontName}"`); return; }
 
   div.style.fontSize = `${size}em`;
 
