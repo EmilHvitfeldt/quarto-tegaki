@@ -6,7 +6,8 @@
 <script src="index_files/libs/quarto-html/tippy.umd.min.js"></script>
 <link href="index_files/libs/quarto-html/tippy.css" rel="stylesheet">
 <link href="index_files/libs/quarto-html/light-border.css" rel="stylesheet">
-<link href="index_files/libs/quarto-html/quarto-syntax-highlighting-f48cb789c6bab3b4303eaeba73647581.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
+<link href="index_files/libs/quarto-html/quarto-syntax-highlighting-f48cb789c6bab3b4303eaeba73647581.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="index_files/libs/quarto-contrib/tegaki-0.11.1/tegaki-revealjs.js" type="module"></script><meta charset="utf-8">
   <meta name="generator" content="quarto-1.9.35">
 
   <title>Title of Talk</title>
@@ -131,39 +132,39 @@
 
 <section id="caveat" class="slide level2">
 <h2>Caveat</h2>
-<p><span class="tegaki fragment">Hello, Quarto!</span></p>
+<p><span class="tegaki-span fragment" data-tegaki-text="Hello, Quarto!"></span></p>
 </section>
 <section id="italianno" class="slide level2">
 <h2>Italianno</h2>
-<p><span class="tegaki fragment" data-font="Italianno">Hello, Quarto!</span></p>
+<p><span class="tegaki-span fragment" data-tegaki-text="Hello, Quarto!" data-tegaki-font="Italianno"></span></p>
 </section>
 <section id="tangerine" class="slide level2">
 <h2>Tangerine</h2>
-<p><span class="tegaki fragment" data-font="Tangerine">Hello, Quarto!</span></p>
+<p><span class="tegaki-span fragment" data-tegaki-text="Hello, Quarto!" data-tegaki-font="Tangerine"></span></p>
 </section>
 <section id="parisienne" class="slide level2">
 <h2>Parisienne</h2>
-<p><span class="tegaki fragment" data-font="Parisienne">Hello, Quarto!</span></p>
+<p><span class="tegaki-span fragment" data-tegaki-text="Hello, Quarto!" data-tegaki-font="Parisienne"></span></p>
 </section>
 <section id="inherited-font" class="slide level2 parisienne">
 <h2>Inherited Font</h2>
-<p><span class="tegaki fragment">Hello, Quarto!</span></p>
+<p><span class="tegaki-span fragment" data-tegaki-text="Hello, Quarto!"></span></p>
 </section>
 <section id="smaller-size" class="slide level2">
 <h2>Smaller Size</h2>
-<p><span class="tegaki fragment" size="3">Hello, Quarto!</span></p>
+<p><span class="tegaki-span fragment" data-tegaki-text="Hello, Quarto!" data-tegaki-size="3"></span></p>
 </section>
 <section id="larger-size" class="slide level2">
 <h2>Larger Size</h2>
-<p><span class="tegaki fragment" size="8">Hello, Quarto!</span></p>
+<p><span class="tegaki-span fragment" data-tegaki-text="Hello, Quarto!" data-tegaki-size="8"></span></p>
 </section>
 <section id="slow-duration" class="slide level2">
 <h2>Slow Duration</h2>
-<p><span class="tegaki fragment" data-duration="3">Hello, Quarto!</span></p>
+<p><span class="tegaki-span fragment" data-tegaki-text="Hello, Quarto!" data-tegaki-duration="3"></span></p>
 </section>
 <section id="fast-duration" class="slide level2">
 <h2>Fast Duration</h2>
-<p><span class="tegaki fragment" data-duration="0.2">Hello, Quarto!</span></p>
+<p><span class="tegaki-span fragment" data-tegaki-text="Hello, Quarto!" data-tegaki-duration="0.2"></span></p>
 
 </section>
     </div>
@@ -379,101 +380,6 @@
           RevealSearch,
           RevealZoom
         ]
-      });
-    </script>
-    <!-- Replace .tegaki spans synchronously before Reveal initializes -->
-    <script>
-      document.querySelectorAll('.tegaki').forEach(el => {
-        const div = document.createElement('div');
-        div.classList.add('tegaki-target');
-        div.dataset.text = el.textContent.trim();
-        const registeredFonts = ['Caveat', 'Italianno', 'Tangerine', 'Parisienne'];
-        const computedFont = getComputedStyle(el).fontFamily.split(',')[0].trim().replace(/['"]/g, '');
-        const resolvedFont = registeredFonts.find(f => f.toLowerCase() === computedFont.toLowerCase()) ?? 'Caveat';
-        div.dataset.font = el.dataset.font ?? resolvedFont;
-        div.dataset.duration = el.dataset.duration ?? '1';
-        div.dataset.size = el.getAttribute('size') ?? '5.15';
-        if (el.classList.contains('fragment')) div.classList.add('fragment');
-        el.replaceWith(div);
-      });
-    </script>
-
-    <!-- Initialize TegakiEngine directly on each placeholder -->
-    <script type="module">
-      import { TegakiEngine } from 'https://unpkg.com/tegaki@0.11.1/dist/core/index.mjs';
-      import caveat     from 'https://unpkg.com/tegaki@0.11.1/dist/fonts/caveat/bundle.mjs';
-      import italianno  from 'https://unpkg.com/tegaki@0.11.1/dist/fonts/italianno/bundle.mjs';
-      import tangerine  from 'https://unpkg.com/tegaki@0.11.1/dist/fonts/tangerine/bundle.mjs';
-      import parisienne from 'https://unpkg.com/tegaki@0.11.1/dist/fonts/parisienne/bundle.mjs';
-
-      const fonts = { Caveat: caveat, Italianno: italianno, Tangerine: tangerine, Parisienne: parisienne };
-
-      window._tegakiApplyScale = function applyScale(div, revealScale) {
-        const size = parseFloat(div.dataset.size);
-        // Scale font-size up by revealScale so that after the inverse transform
-        // the visual size matches what a normally-scaled slide element would show.
-        // This puts getClientRects() and the canvas in the same CSS pixel space.
-        div.style.fontSize = `${size * revealScale}em`;
-        div.style.transform = `scale(${1 / revealScale})`;
-        div.style.transformOrigin = 'top left';
-      }
-
-      const initialScale = window.Reveal?.getScale() ?? 1;
-
-      document.querySelectorAll('.tegaki-target').forEach(div => {
-        const duration = parseFloat(div.dataset.duration);
-        const bundle   = fonts[div.dataset.font] ?? fonts.Caveat;
-
-        div.style.cssText = `white-space: nowrap; display: block;`;
-        window._tegakiApplyScale(div, initialScale);
-
-        const engine = new TegakiEngine(div, {
-          text: div.dataset.text,
-          font: bundle,
-          time: { mode: 'uncontrolled', speed: 1 / duration },
-        });
-
-        engine.pause();
-        engine.seek(0);
-
-        const overlay = div.querySelector('[data-tegaki="overlay"]');
-        if (overlay) overlay.style.setProperty('white-space', 'nowrap', 'important');
-
-        div._tegakiEngine = engine;
-      });
-    </script>
-
-    <!-- Reveal events -->
-    <script>
-      function layoutTegakiOnSlide(slide) {
-        slide.querySelectorAll('.tegaki-target').forEach(div => {
-          const engine = div._tegakiEngine;
-          if (!engine) return;
-          engine._measure();
-          engine._recomputeLayout();
-          engine.seek(0);
-        });
-      }
-
-      Reveal.on('ready',       ({ currentSlide }) => layoutTegakiOnSlide(currentSlide));
-      Reveal.on('slidechanged', ({ currentSlide }) => layoutTegakiOnSlide(currentSlide));
-      Reveal.on('resize', ({ scale }) => {
-        document.querySelectorAll('.tegaki-target').forEach(div => window._tegakiApplyScale(div, scale));
-        layoutTegakiOnSlide(Reveal.getCurrentSlide());
-      });
-
-      Reveal.on('fragmentshown', ({ fragment }) => {
-        if (fragment._tegakiEngine) {
-          fragment._tegakiEngine.seek(0);
-          fragment._tegakiEngine.play();
-        }
-      });
-
-      Reveal.on('fragmenthidden', ({ fragment }) => {
-        if (fragment._tegakiEngine) {
-          fragment._tegakiEngine.pause();
-          fragment._tegakiEngine.seek(0);
-        }
       });
     </script>
     <script id="quarto-html-after-body" type="application/javascript">
