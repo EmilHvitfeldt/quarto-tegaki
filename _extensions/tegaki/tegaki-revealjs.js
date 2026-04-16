@@ -4,7 +4,7 @@ import italianno  from './italianno.mjs';
 import tangerine  from './tangerine.mjs';
 import parisienne from './parisienne.mjs';
 
-const fonts = { Caveat: caveat, Italianno: italianno, Tangerine: tangerine, Parisienne: parisienne };
+const fonts = { Caveat: caveat, Italianno: italianno, Tangerine: tangerine, Parisienne: parisienne, ...(window.__tegakiUserFonts || {}) };
 const registeredFonts = Object.keys(fonts);
 
 function resolveFont(el, text) {

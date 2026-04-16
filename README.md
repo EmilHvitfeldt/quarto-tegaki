@@ -39,7 +39,7 @@ All options are optional.
 |------------|------------------------------------------|--------------------------------|
 | `font`     | Font name (see built-in fonts below)     | Inherited CSS font, or Caveat  |
 | `size`     | Font size in `em`                        | `5.15`                         |
-| `duration` | Animation duration in seconds            | `1`                            |
+| `duration` | Animation duration in seconds            | `0.75`                         |
 
 ```markdown
 [Hello!]{.tegaki font="Parisienne" size="6" duration="2"}
@@ -77,18 +77,18 @@ If `font` is not set, the extension checks the element's computed CSS `font-fami
 
 The tegaki library supports custom fonts generated from TTF files using the interactive generator at [gkurt.com/tegaki](https://gkurt.com/tegaki). To add a custom font:
 
-1. Go to the generator and upload your TTF file to produce a `bundle.mjs` file.
-2. Place the `bundle.mjs` and the original `.ttf` file in `_extensions/tegaki/`, renaming them to e.g. `myfont.mjs` and `myfont.ttf`.
-3. Add the font name to the `registeredFonts` array and the `fonts` map in both `tegaki-revealjs.js` and `tegaki-html.js`:
+1. Go to the generator and upload your TTF file to download a zip file.
+2. Place the zip file in your project directory.
+3. List it in your document's front matter:
 
-```js
-import myfont from './myfont.mjs';
-
-const fonts = { Caveat: caveat, ..., MyFont: myfont };
-const registeredFonts = Object.keys(fonts);
+```yaml
+filters:
+  - tegaki
+tegaki-fonts:
+  - my-font.zip
 ```
 
-4. Add the new files to the `resources` list in `tegaki.lua`.
+Multiple fonts can be listed. The font name to use in `font=` comes from the zip's `bundle.ts` (e.g. `family: 'My Font'` → `font="My Font"`).
 
 ## Format support
 

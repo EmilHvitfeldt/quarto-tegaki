@@ -1,0 +1,11 @@
+---
+format: html
+filters:
+  - tegaki
+tegaki-fonts:
+  - permanent-marker.zip
+---
+
+## Permanent Marker
+
+[Hello, Quarto!]{.tegaki font="Permanent Marker"}
